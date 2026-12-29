@@ -1,0 +1,9 @@
+#!/sbin/sh
+# Magisk 兼容入口；KernelSU / APatch 直接读取 module.prop，忽略本文件。
+# Magisk 会提供 $ZIPFILE 与 $MODPATH；只提取模块自身文件，不触碰系统分区。
+if [ -n "$ZIPFILE" ] && [ -n "$MODPATH" ]; then
+  mkdir -p "$MODPATH" 2>/dev/null
+  unzip -o "$ZIPFILE" 'module.prop' 'customize.sh' 'post-fs-data.sh' 'service.sh' 'uninstall.sh' 'bin/*' 'config/*' 'webroot/*' -d "$MODPATH" >/dev/null 2>&1
+  [ -f "$MODPATH/customize.sh" ] && . "$MODPATH/customize.sh"
+fi
+exit 0
