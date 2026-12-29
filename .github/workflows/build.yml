@@ -1,0 +1,54 @@
+name: Build AuroraTune APK + module
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure Android SDK pieces
+        run: |
+          set -e
+          SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SM=$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          if [ -n "$SM" ]; then
+            yes | "$SM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+          fi
+          ls -d "$SDK/build-tools/"* | sort -V | tail -1
+          test -f "$SDK/platforms/android-34/android.jar"
+
+      - name: Build APK + module zip
+        run: bash build.sh
+
+      - name: Verify artifacts
+        run: |
+          set -e
+          BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
+          APK=out/AuroraTune-v1.0.0.apk
+          ZIP=out/AuroraTune-v1.0.0-module.zip
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | grep -E 'Verifies|Verified using v3 '
+          "$BT/aapt2" dump badging "$APK" | head -3
+          (cd out && sha256sum -c SHA256SUMS.txt)
+          unzip -l "$ZIP" | tail -4
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG=v1.0.0
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "极空调优 AuroraTune v1.0.0" --notes-file RELEASE_NOTES.md
+          gh release upload "$TAG" out/AuroraTune-v1.0.0.apk out/AuroraTune-v1.0.0-module.zip out/SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --notes-file RELEASE_NOTES.md
