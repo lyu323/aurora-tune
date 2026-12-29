@@ -34,7 +34,7 @@ public final class MainActivity extends Activity {
     private int sub = 0xFFA9C6D2;
     private final List<View> cards = new ArrayList<>();
     private LinearLayout box;
-    private TextView status, monitor, result, hint, profileLabel;
+    private TextView status, monitor, result, hint, profileLabel, lspState;
     private int profile = Tune.BALANCED;
     private boolean rootOk;
     private boolean busy;
@@ -102,10 +102,36 @@ public final class MainActivity extends Activity {
         result.setLineSpacing(dp(3), 1f);
         c4.addView(result);
 
+        LinearLayout c6 = card(getString(R.string.card_lsp));
+        TextView lspIntro = text(getString(R.string.lsp_intro), 10f, sub);
+        lspIntro.setLineSpacing(dp(3), 1f);
+        c6.addView(lspIntro);
+        lspState = text("读取中…", 11f, fg);
+        lspState.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams lpL = new LinearLayout.LayoutParams(-1, -2);
+        lpL.topMargin = dp(8); lpL.bottomMargin = dp(6);
+        c6.addView(lspState, lpL);
+        final String[] lspNames = {getString(R.string.lsp_powersave), getString(R.string.lsp_balanced),
+                getString(R.string.lsp_restore)};
+        final String[] lspVals = {"powersave", "balanced", "restore"};
+        View.OnClickListener[] lspLs = new View.OnClickListener[lspNames.length];
+        for (int i = 0; i < lspNames.length; i++) {
+            final int q = i;
+            lspLs[i] = new View.OnClickListener() {
+                @Override public void onClick(View v) { doLsp(lspVals[q]); }
+            };
+        }
+        c6.addView(buttonRow(lspNames, lspLs));
+
         LinearLayout c5 = card(getString(R.string.card_safety));
         TextView safe = text(getString(R.string.safety_body), 10f, sub);
         safe.setLineSpacing(dp(3), 1f);
         c5.addView(safe);
+        TextView safeLsp = text(getString(R.string.safety_lsp), 10f, sub);
+        safeLsp.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams lpS = new LinearLayout.LayoutParams(-1, -2);
+        lpS.topMargin = dp(8);
+        c5.addView(safeLsp, lpS);
 
         refresh();
     }
@@ -206,10 +232,13 @@ public final class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 final boolean ok = checkRoot();
+                final String lspOut = ok ? execSu(LspConfig.readCommand()) : "";
+                final LspConfig.State ls = LspConfig.parse(lspOut);
                 ui.post(new Runnable() {
                     @Override public void run() {
                         rootOk = ok;
                         status.setText(dev + "\n" + (ok ? getString(R.string.root_ok) : getString(R.string.no_root)));
+                        lspState.setText(ls.text);
                     }
                 });
             }
@@ -235,7 +264,8 @@ public final class MainActivity extends Activity {
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
             cm.setPrimaryClip(ClipData.newPlainText("aurora_tune_diag",
-                    Diag.report(this, rootOk ? getString(R.string.root_ok) : getString(R.string.no_root))));
+                    Diag.report(this, rootOk ? getString(R.string.root_ok) : getString(R.string.no_root))
+                            + "\nLSPosed 模块\n" + getString(R.string.lsp_scope_text) + "\n"));
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
         }
     }
@@ -288,6 +318,28 @@ public final class MainActivity extends Activity {
                     }
                 });
                 if (revert) sp.edit().clear().apply();
+            }
+        }).start();
+    }
+
+    private void doLsp(final String profile) {
+        if (busy) return;
+        if (!rootOk) { Toast.makeText(this, R.string.no_root, Toast.LENGTH_SHORT).show(); return; }
+        busy = true;
+        result.setText("正在提交 LSPosed 档位…");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String cmd = LspConfig.setCommand(profile);
+                String out = cmd.isEmpty() ? "" : execSu(cmd);
+                final String finalOut = out;
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        busy = false;
+                        result.setText(getString(R.string.lsp_applied) + " · " + profile
+                                + "\n" + finalOut.trim());
+                        refresh();
+                    }
+                });
             }
         }).start();
     }

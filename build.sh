@@ -7,22 +7,33 @@ SDK=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/data/workspace/v44/sdk}}
 BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
 AJ="$SDK/platforms/android-34/android.jar"
 [[ -x "$BT/aapt2" && -f "$AJ" ]] || { echo "缺少 build-tools / android-34: SDK=$SDK BT=$BT"; exit 1; }
-VER=${APP_VERSION:-v1.0.0}
+VER=${APP_VERSION:-v1.1.0}
 OUT="$HERE/out"
 WORK=$(mktemp -d "${TMPDIR:-/dev/shm}/auroratune.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK"/{compiled,classes,dex,gen} "$OUT"
+mkdir -p "$WORK"/{compiled,classes,dex,gen,stub} "$OUT"
 export LD_LIBRARY_PATH="$BT/lib:${LD_LIBRARY_PATH:-}"
 
 "$BT/aapt2" compile --dir "$HERE/src/res" -o "$WORK/compiled/res.zip"
 "$BT/aapt2" link -o "$WORK/base.apk" -I "$AJ" \
   --manifest "$HERE/src/AndroidManifest.xml" --java "$WORK/gen" \
   --min-sdk-version 28 --target-sdk-version 35 --auto-add-overlay \
-  -R "$WORK/compiled/res.zip"
+  -A "$HERE/assets" -R "$WORK/compiled/res.zip"
+# Xposed API stub 仅参与编译/解析，绝不打进 APK（运行时由 LSPosed 框架提供）
+find "$HERE/stub" -name '*.java' > "$WORK/stub_sources.txt"
+javac --release 11 -cp "$AJ" -d "$WORK/stub" @"$WORK/stub_sources.txt"
+python3 - <<PY
+import zipfile, os
+with zipfile.ZipFile("$WORK/xposed-stub.jar", 'w', zipfile.ZIP_DEFLATED) as z:
+    for root, _, fs in os.walk("$WORK/stub"):
+        for f in fs:
+            p = os.path.join(root, f)
+            z.write(p, os.path.relpath(p, "$WORK/stub"))
+PY
 find "$HERE/src" -name '*.java' > "$WORK/sources.txt"
 find "$WORK/gen" -name '*.java' >> "$WORK/sources.txt"
-javac --release 11 -cp "$AJ" -d "$WORK/classes" @"$WORK/sources.txt" 2>&1 | grep -v '^Note:' || true
-"$BT/d8" --lib "$AJ" --min-api 28 --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
+javac --release 11 -cp "$AJ:$WORK/stub" -d "$WORK/classes" @"$WORK/sources.txt" 2>&1 | grep -v '^Note:' || true
+"$BT/d8" --lib "$AJ" --lib "$WORK/xposed-stub.jar" --min-api 28 --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 cp "$WORK/dex/classes.dex" "$WORK/classes.dex"
 python3 - <<PY
 import zipfile, shutil

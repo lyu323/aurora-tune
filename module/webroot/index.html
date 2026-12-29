@@ -14,6 +14,11 @@ code{display:block;background:rgba(0,0,0,.28);border-radius:10px;padding:10px;fo
 sh /data/adb/modules/aurora_tune/bin/tune.sh apply balanced
 sh /data/adb/modules/aurora_tune/bin/tune.sh apply performance</code>
 <div class="k">一键还原</div><code>sh /data/adb/modules/aurora_tune/bin/tune.sh revert</code></div>
+<div class="card"><div class="k">LSPosed 模块（v1.1.0 新增）</div><div class="v">APK 同时是 LSPosed 模块：在管理器里启用并只勾选「系统框架」作用域，重启后按这里的档位调整三个公开动画缩放键，写前保存原值。</div>
+<div class="k">档位桥接</div><code>sh /data/adb/modules/aurora_tune/bin/tune.sh lsp powersave
+sh /data/adb/modules/aurora_tune/bin/tune.sh lsp balanced
+sh /data/adb/modules/aurora_tune/bin/tune.sh lsp restore</code>
+<div class="foot">LSP 侧只读写极空调优自己的两个 Settings.Global 键与三个动画缩放键；不 hook 方法、不注入其它应用、不联网。</div></div>
 <div class="card"><div class="k">智能驾驶（默认关闭）</div><div class="v">把 aurora.conf 的 AUTOPILOT 改成 1 并重启，会按温度/屏幕状态带滞回切档；关闭时无常驻循环、不额外耗电。</div></div>
 <div class="foot">安全边界：写前备份原值、写后逐项回读校验、节点不支持即跳过。不禁用温控、不改 SELinux、不调整 ZRAM 容量、不改 CPU 频率上限、不改刷新率、不冻结后台、不联网、不开机自启、无反射/注入/提权利用。WebUI 为纯本地静态页，不加载任何远程资源。</div>
 </body></html>

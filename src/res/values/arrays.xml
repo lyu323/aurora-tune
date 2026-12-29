@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LSPosed 推荐作用域：仅系统框架。模块不会在其它应用进程里执行任何逻辑。 -->
+    <string-array name="xposed_scope">
+        <item>android</item>
+    </string-array>
+</resources>

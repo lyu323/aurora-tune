@@ -10,6 +10,16 @@
 - `nanhe-ovo/nanhe_ovo-module`、`慕容调度 6.11 免费版`、`Rem01Gaming/encore`、`yudharn/HyperCool`、`c0d3h01/CoreTaskOptimizer`：社区主流做法是「表驱动 CPU 策略 + 前台识别 + 帧感知调频」，需要 SoC 专属功耗模型与常驻守护。本项目刻意**不做 SoC 专属频率上限与常驻高频循环**，因为缺少逐机型校准且会增加自身耗电。
 - 有实测对照的调优记录（`PERFORMANCE.md` 类文档）给出可复核的一组：I/O 调度器 CFQ→deadline、`read_ahead_kb`/`nr_requests`=128、`vm.dirty_ratio` 20→10、`dirty_expire/writeback` 缩短、`swappiness` 60→100、`page-cluster`=0；并诚实标注「这些没有改善空闲机的应用启动时间，只是压力下的余量」。本项目采纳这组并保留同样诚实的预期。
 
+## LSPosed / Xposed 模块机制
+
+- LSPosed 官方模块开发约定：`xposedmodule` / `xposeddescription` / `xposedminversion` 三个
+  meta-data、`assets/xposed_init` 入口清单、`IXposedHookLoadPackage` 接口、
+  `xposedscope` 推荐作用域；Xposed API 为 compileOnly，运行时由框架注入。
+- 截图中 HookVip 标 `API 101`、Scene 与玩机工具箱标 `legacy`，对应 LSPosed 的现代模块与
+  旧版 Xposed 兼容标记。本项目按现代模块声明，作用域只取 `android`。
+- 社区常见「框架层省电」做法（Doze 常量、禁用温控、隐藏检测）不在本项目范围：
+  只保留公开动画缩放这种可见、可解释、可回滚的设置。
+
 ## 官方 Android 文档
 
 - developer.android.com「系统范围内的故障排除」：现代内核 `swappiness` 范围 0–200，Android 常见 100–160，因为 **ZRAM 交换通常比从 UFS/eMMC 读回页面更快**，保留页缓存对启动与响应更关键。本项目据此把 swappiness 设为 80/100/120，并在无 ZRAM 时完全跳过。

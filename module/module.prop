@@ -1,6 +1,6 @@
 id=aurora_tune
 name=极空调优 AuroraTune
-version=v1.0.0
-versionCode=1
+version=v1.1.0
+versionCode=110
 author=lyu323
-description=可回滚的性能/续航调优：写前备份、逐项回读、节点不支持即跳过；不碰温控/SELinux/ZRAM 容量/CPU 频率上限
+description=可回滚的性能/续航调优：写前备份、逐项回读、节点不支持即跳过；可选 LSPosed 档位桥接；不碰温控/SELinux/ZRAM 容量/CPU 频率上限

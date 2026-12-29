@@ -111,9 +111,18 @@ revert() {
   echo "restored=$N skipped=$S"
 }
 
+lsp() {
+  P=${1:-$(get PROFILE)}
+  case "$P" in powersave|balanced|performance|restore) ;; *) P=balanced ;; esac
+  settings put global aurora_tune_lsp_profile "$P" 2>/dev/null || { log "lsp set failed"; return 1; }
+  log "lsp profile=$P"
+  echo "lsp_profile=$P (重启系统框架后由 LSPosed 模块应用一次)"
+}
+
 status() {
   echo "AuroraTune status"
-  echo "profile=$(get PROFILE) autopilot=$(get AUTOPILOT)"
+  echo "profile=$(get PROFILE) autopilot=$(get AUTOPILOT) lsp_sync=$(get LSP_SYNC)"
+  echo "lsp_profile=$(settings get global aurora_tune_lsp_profile 2>/dev/null)"
   echo "zram=$(has_zram && echo yes || echo no)"
   echo "backup_count=$(ls "$BACKUP" 2>/dev/null | wc -l)"
   for k in swappiness page_cluster dirty_ratio vfs_cache_pressure io_sched_mmcblk0 tcp_fastopen; do
@@ -151,7 +160,11 @@ autopilot_once() {
   if ! screen_on; then P=powersave
   elif [ "$cool" -eq 1 ]; then P=powersave
   else P=$base; fi
-  [ "$P" = "$(cat "$CFG/current" 2>/dev/null)" ] || { apply "$P"; echo "$P" > "$CFG/current"; }
+  if [ "$P" != "$(cat "$CFG/current" 2>/dev/null)" ]; then
+    apply "$P"
+    echo "$P" > "$CFG/current"
+    [ "$(get LSP_SYNC)" = "1" ] && lsp "$P" >/dev/null 2>&1
+  fi
 }
 
 autopilot() {
@@ -173,5 +186,6 @@ case "$1" in
   monitor) temp_milli; screen_on && echo screen=on || echo screen=off ;;
   autopilot) autopilot ;;
   once) autopilot_once ;;
-  *) echo "usage: tune.sh apply [balanced|powersave|performance] | revert | status | monitor | autopilot | once" ;;
+  lsp) lsp "$2" ;;
+  *) echo "usage: tune.sh apply [balanced|powersave|performance] | revert | status | monitor | autopilot | once | lsp [powersave|balanced|performance|restore]" ;;
 esac

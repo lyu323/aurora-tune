@@ -9,8 +9,8 @@
 
 | 文件 | 作用 | 生效条件 |
 |---|---|---|
-| `AuroraTune-v1.0.0.apk` | 只读诊断 + 点击后经 root shell 写白名单节点 + 一键还原 | 需 KernelSU / Magisk / APatch 授权 shell；未 root 时全部只读 |
-| `AuroraTune-v1.0.0-module.zip` | 开机应用当前档位、可选智能驾驶、卸载自动还原 | 在管理器里刷入模块并重启 |
+| `AuroraTune-v1.1.0.apk` | 只读诊断 + 点击后经 root shell 写白名单节点 + 一键还原 + **LSPosed 模块** | 需 KernelSU / Magisk / APatch 授权 shell；未 root 时全部只读 |
+| `AuroraTune-v1.1.0-module.zip` | 开机应用当前档位、可选智能驾驶、卸载自动还原 | 在管理器里刷入模块并重启 |
 
 **两者调的是同一批可逆内核参数，不要同时用来切档**（后写的生效）。APK 适合临时试档与看读数，
 模块适合长期保持。
@@ -23,6 +23,21 @@
 - ZRAM 不存在时跳过 `swappiness` / `page-cluster`（否则换出到闪存更卡更费电）
 - 模块侧可选智能驾驶：按温度 / 屏幕状态带**滞回**切档，默认关闭、不产生常驻循环
 - 模块 `uninstall.sh` 会把白名单每一项恢复成首次写入前的原值
+
+## LSPosed 模块（v1.1.0 新增）
+
+APK 同时是一个合规的 Xposed 模块：清单带 `xposedmodule` / `xposeddescription` /
+`xposedminversion` 与 `xposedscope`（推荐作用域**只有 `android`**），`assets/xposed_init`
+指向 `LspModule`。Xposed API 以 **compile-only stub** 参与编译，运行时由 LSPosed 框架提供，
+APK 里不含框架 API 实现。
+
+在 LSPosed 管理器里启用并勾选「系统框架」后，模块在 system_server 里**延迟执行一次**：
+从 `Settings.Global` 读极空调优自己的档位键，按档位写三个公开动画缩放键
+（省电 0.5x / 均衡·流畅 1.0x），**写前把原值存进自定义键**，随时可还原。
+配置由 App 或 `tune.sh lsp` 经 root shell 用标准 `settings put global` 写入。
+
+不 hook 任何方法、不调用 `XposedHelpers`、不注入其它应用进程、不反射隐藏系统服务改权限、
+不联网。作用域只勾系统框架，不要全选其它 App。
 
 ## 明确不做（来自公开实测与社区共识）
 
@@ -43,7 +58,8 @@ bash build.sh   # 需要 Android SDK build-tools 34 + platforms/android-34
 APK：打开 → 刷新读数 → 选档 → 确认写入 → 可随时「还原」。「复制诊断」输出纯文本报告。
 
 模块：管理器刷入 zip → 重启 → 编辑 `/data/adb/aurora_tune/aurora.conf` 的 `PROFILE` →
-`sh /data/adb/modules/aurora_tune/bin/tune.sh apply`。日志在 `/data/adb/aurora_tune/tune.log`。
+`sh /data/adb/modules/aurora_tune/bin/tune.sh apply`；`tune.sh lsp powersave|balanced|performance|restore`
+可同步 LSPosed 档位，`status` 会显示当前档位。日志在 `/data/adb/aurora_tune/tune.log`。
 
 ## 边界
 

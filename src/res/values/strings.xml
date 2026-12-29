@@ -30,4 +30,15 @@
     <string name="no_backup">没有已保存的原值，无需还原</string>
     <string name="copied">诊断已复制到剪贴板</string>
     <string name="safety_body">不禁用温控、不改 SELinux、不调整 ZRAM 容量、不改 CPU 频率上限、不改刷新率、不冻结后台、不联网、不开机自启、无反射/注入/提权利用。所有改动一次点击生效、随时可一键回滚；模块侧同样写前备份、逐项回读、失败即跳过。</string>
+    <string name="xposed_desc">极空调优：可回滚的框架层轻量调优（动画缩放与档位桥接），不改温控/SELinux/后台行为</string>
+    <string name="card_lsp">LSPosed 模块</string>
+    <string name="lsp_intro">在 LSPosed 管理器中启用本模块，并勾选「系统框架」作用域；重启系统框架后，模块会按这里设置的档位调整三个公开动画缩放键，写前自动保存原值。</string>
+    <string name="lsp_powersave">省电 0.5x</string>
+    <string name="lsp_balanced">均衡 1.0x</string>
+    <string name="lsp_performance">流畅 1.0x</string>
+    <string name="lsp_restore">还原并关闭</string>
+    <string name="lsp_scope">复制作用域说明</string>
+    <string name="lsp_applied">已提交档位，重启系统框架或设备后生效</string>
+    <string name="lsp_scope_text">LSPosed → 模块 → 极空调优 → 启用；作用域只勾选「系统框架 / android」，不要全选其它应用。模块不 hook 任何方法、不注入其它应用、不联网。</string>
+    <string name="safety_lsp">LSP 侧只读写极空调优自己的两个 Settings.Global 键与三个公开动画缩放键，写前备份原值；不 hook 方法、不调用 XposedHelpers、不改 SELinux/温控、不联网。</string>
 </resources>
