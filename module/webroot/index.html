@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极空调优 AuroraTune</title><style>
+*{box-sizing:border-box}body{margin:0;padding:18px;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#0B1F2A,#123A4A,#06131B);color:#F2F8FC;min-height:100vh}
+h1{font-size:20px;margin:0 0 4px}.sub{font-size:12px;color:#A9C6D2;margin-bottom:16px}
+.card{background:rgba(8,28,38,.30);border:1px solid rgba(127,240,198,.35);border-radius:22px;padding:14px;margin-bottom:12px}
+.k{font-size:12px;color:#A9C6D2}.v{font-size:14px;margin:4px 0 10px;word-break:break-all}
+code{display:block;background:rgba(0,0,0,.28);border-radius:10px;padding:10px;font-size:11px;color:#7FF0C6;white-space:pre-wrap;word-break:break-all}
+.foot{font-size:11px;color:#A9C6D2;line-height:1.7}
+</style></head><body>
+<h1>极空调优 AuroraTune</h1><div class="sub">可回滚的性能 / 续航调优 · 纯本地 · 无联网</div>
+<div class="card"><div class="k">当前档位</div><div class="v">由 /data/adb/aurora_tune/aurora.conf 的 PROFILE 决定</div>
+<div class="k">状态查询</div><code>sh /data/adb/modules/aurora_tune/bin/tune.sh status</code>
+<div class="k">切换档位</div><code>sh /data/adb/modules/aurora_tune/bin/tune.sh apply powersave
+sh /data/adb/modules/aurora_tune/bin/tune.sh apply balanced
+sh /data/adb/modules/aurora_tune/bin/tune.sh apply performance</code>
+<div class="k">一键还原</div><code>sh /data/adb/modules/aurora_tune/bin/tune.sh revert</code></div>
+<div class="card"><div class="k">智能驾驶（默认关闭）</div><div class="v">把 aurora.conf 的 AUTOPILOT 改成 1 并重启，会按温度/屏幕状态带滞回切档；关闭时无常驻循环、不额外耗电。</div></div>
+<div class="foot">安全边界：写前备份原值、写后逐项回读校验、节点不支持即跳过。不禁用温控、不改 SELinux、不调整 ZRAM 容量、不改 CPU 频率上限、不改刷新率、不冻结后台、不联网、不开机自启、无反射/注入/提权利用。WebUI 为纯本地静态页，不加载任何远程资源。</div>
+</body></html>
