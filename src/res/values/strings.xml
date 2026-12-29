@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">极空调优</string>
+    <string name="title">极空调优 AuroraTune</string>
+    <string name="subtitle">可回滚的性能 / 续航调优 · 纯本地 · 无联网</string>
+    <string name="card_device">设备状态</string>
+    <string name="card_monitor">实时读数</string>
+    <string name="card_profile">调优档位</string>
+    <string name="card_result">本次结果</string>
+    <string name="card_safety">安全边界</string>
+    <string name="refresh">刷新读数</string>
+    <string name="apply">应用档位</string>
+    <string name="revert">一键还原</string>
+    <string name="copy">复制诊断</string>
+    <string name="hint_root">写入需要 root shell（KernelSU / Magisk / APatch 授权）。未授权时所有功能仅只读。</string>
+    <string name="no_root">未获得 root shell · 仅只读</string>
+    <string name="root_ok">root shell 可用 · 写入需你逐次点击确认</string>
+    <string name="profile_balanced">均衡</string>
+    <string name="profile_powersave">省电</string>
+    <string name="profile_performance">流畅</string>
+    <string name="profile_revert">还原</string>
+    <string name="confirm_title">确认写入内核参数？</string>
+    <string name="confirm_body">将按白名单向 /proc/sys 与 /sys/block 写入可逆参数，写入前记录原值，写入后逐项回读校验。不会改温控、SELinux、ZRAM 大小、boot 或系统分区。</string>
+    <string name="ok">确认应用</string>
+    <string name="cancel">取消</string>
+    <string name="done">已应用</string>
+    <string name="skipped">跳过（节点不存在或不可写）</string>
+    <string name="failed">写入失败</string>
+    <string name="restored">已还原备份原值</string>
+    <string name="no_backup">没有已保存的原值，无需还原</string>
+    <string name="copied">诊断已复制到剪贴板</string>
+    <string name="safety_body">不禁用温控、不改 SELinux、不调整 ZRAM 容量、不改 CPU 频率上限、不改刷新率、不冻结后台、不联网、不开机自启、无反射/注入/提权利用。所有改动一次点击生效、随时可一键回滚；模块侧同样写前备份、逐项回读、失败即跳过。</string>
+</resources>
